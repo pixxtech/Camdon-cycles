@@ -37,7 +37,7 @@ export function DocumentPageView({ legacyDocId }) {
             <span>Page Not Found</span>
           </div>
           <p role="alert" style={{ marginTop: 12, fontSize: 13, lineHeight: 1.6 }}>
-            This page could not be found. Please <a href="/contact">contact Edgware Cycles</a> if you need help.
+            This page could not be found. Please <a href="/contact">contact Camden Cycles</a> if you need help.
           </p>
         </div>
       )}
@@ -46,20 +46,22 @@ export function DocumentPageView({ legacyDocId }) {
           <div className="ec-section-heading" style={{ marginTop: 0 }}>
             <span>{doc.title}</span>
           </div>
-          {(doc.imageOne || doc.imageTwo) && (
+          {(doc.image || doc.imageOne || doc.imageTwo) && (
             <div style={{ display: 'flex', gap: 11, marginTop: 10, flexWrap: 'wrap' }}>
-              {doc.imageOne && (
+              {(doc.image || doc.imageOne) && (
                 <img
-                  src={assetUrl(doc.imageOne.includes('/') ? doc.imageOne : `/images/uploads/docImages/${doc.imageOne}`)}
+                  src={assetUrl((doc.image || doc.imageOne).includes('/') ? (doc.image || doc.imageOne) : `/images/uploads/docImages/${doc.image || doc.imageOne}`)}
                   alt={doc.title}
-                  style={{ maxWidth: '49%', height: 'auto', display: 'block' }}
+                  style={{ width: '48%', maxWidth: '49%', height: 'auto', display: 'block' }}
+                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 />
               )}
               {doc.imageTwo && (
                 <img
                   src={assetUrl(doc.imageTwo.includes('/') ? doc.imageTwo : `/images/uploads/docImages/${doc.imageTwo}`)}
                   alt={`${doc.title} 2`}
-                  style={{ maxWidth: '49%', height: 'auto', display: 'block' }}
+                  style={{ width: '48%', maxWidth: '49%', height: 'auto', display: 'block' }}
+                  onError={(e) => { e.currentTarget.style.display = 'none'; }}
                 />
               )}
             </div>
@@ -101,15 +103,15 @@ export function ContactPage() {
 
       <div style={{ display: 'flex', gap: 11, marginTop: 10, flexWrap: 'wrap' }}>
         <img
-          src={assetUrl('/images/uploads/docImages/23112024155117_1.jpg')}
+          src={assetUrl('/images/uploads/23112024152258_1.jpg')}
           alt="Camden Cycles Shop"
-          style={{ maxWidth: '49%', height: 'auto', display: 'block' }}
+          style={{ width: '48%', maxWidth: '49%', height: 'auto', display: 'block' }}
           onError={(e) => { e.currentTarget.style.display = 'none'; }}
         />
         <img
-          src={assetUrl('/images/uploads/docImages/23112024155117_2.jpg')}
+          src={assetUrl('/images/uploads/1042026115347_2.jpg')}
           alt="Camden Cycles Cycling"
-          style={{ maxWidth: '49%', height: 'auto', display: 'block' }}
+          style={{ width: '48%', maxWidth: '49%', height: 'auto', display: 'block' }}
           onError={(e) => { e.currentTarget.style.display = 'none'; }}
         />
       </div>
