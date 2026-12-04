@@ -62,7 +62,7 @@ router.get('/home', async (req, res, next) => {
     // "Accessories" (children of cat_id=108 on Camden Cycles)
     const accCat = allCategories.find((c) => c.legacyCatId === 108)
       || allCategories.find((c) => /^accessories$/i.test(c.name) && c.parentLegacyId === 0);
-    let accessories = accCat ? (byParent.get(accCat.legacyCatId) || []).slice(0, 8) : [];
+    let accessories = accCat ? (byParent.get(accCat.legacyCatId) || []).slice(0, 9) : [];
     if (accessories.length === 0) {
       accessories = allCategories.filter((c) => c.parentLegacyId > 0).slice(0, 8);
     }

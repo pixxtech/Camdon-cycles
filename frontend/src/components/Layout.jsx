@@ -280,13 +280,13 @@ export default function Layout({ children }) {
               </ul>
             </div>
 
-            {/* Left Sidebar Promotional Banners (matching live camdencycles.co.uk) */}
+            {/* Left Sidebar Promotional Banners (matching live camdencycles.co.uk order) */}
             <div className="ec-sidebar-banners" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
               <a href="https://wa.me/447825278699" target="_blank" rel="noreferrer">
-                <img src="/styleImages/sidebar_banner_1.jpg" alt="Book Service WhatsApp +44 7825 278699" style={{ width: '100%', display: 'block' }} />
+                <img src="/styleImages/sidebar_banner_2.jpg" alt="Book Service WhatsApp +44 7825 278699" style={{ width: '100%', display: 'block' }} />
               </a>
               <Link to="/page/repair-services">
-                <img src="/styleImages/sidebar_banner_2.jpg" alt="Standard, General & Full Bike Service" style={{ width: '100%', display: 'block' }} />
+                <img src="/styleImages/sidebar_banner_1.jpg" alt="Standard, General & Full Bike Service" style={{ width: '100%', display: 'block' }} />
               </Link>
               <Link to="/category/44">
                 <img src="/styleImages/sidebar_banner_3.jpeg" alt="Black Friday 15% Off" style={{ width: '100%', display: 'block' }} />
