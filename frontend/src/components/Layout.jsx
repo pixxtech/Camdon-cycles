@@ -53,43 +53,15 @@ function HeroSlider({ banners }) {
   );
 }
 
-/** Store hours card — exact 5-part slice from live camdencycles.co.uk */
+/** Store hours sign */
 function StoreHoursCard({ style }) {
   return (
     <div style={{ width: '100%', lineHeight: 0, marginBottom: 10, ...style }}>
       <img
-        src="/styleImages/timing_part_1.png"
-        alt="Camden Cycles – 241 Eversholt Street, London NW1 1BA"
-        style={{ width: '100%', display: 'block' }}
+        src="/images/Camden%20Cycles%20Opening%20Hours%20Sign.png"
+        alt="Camden Cycles opening hours sign"
+        style={{ width: '100%', height: 'auto', display: 'block' }}
       />
-      <a href="https://goo.gl/maps/zzNZ47NrHho" target="_blank" rel="noreferrer" title="Find Us" style={{ display: 'block' }}>
-        <img
-          src="/styleImages/timing_part_2.png"
-          alt="Find Us on Google Maps"
-          style={{ width: '100%', display: 'block' }}
-        />
-      </a>
-      <a href="tel:02073887899" title="Call Us" style={{ display: 'block' }}>
-        <img
-          src="/styleImages/timing_part_3.png"
-          alt="020 7388 7899"
-          style={{ width: '100%', display: 'block' }}
-        />
-      </a>
-      <a href="mailto:info@camdencycles.co.uk" title="Contact Us" style={{ display: 'block' }}>
-        <img
-          src="/styleImages/timing_part_4.png"
-          alt="info@camdencycles.co.uk"
-          style={{ width: '100%', display: 'block' }}
-        />
-      </a>
-      <Link to="/contact" style={{ display: 'block' }}>
-        <img
-          src="/styleImages/timing_part_5.png"
-          alt="Opening Hours"
-          style={{ width: '100%', display: 'block' }}
-        />
-      </Link>
     </div>
   );
 }

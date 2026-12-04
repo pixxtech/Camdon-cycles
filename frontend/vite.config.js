@@ -27,7 +27,7 @@ export default defineConfig({
     port: 5174,
     proxy: {
       '/api': 'http://localhost:5002',
-      '/images': 'http://localhost:5002',
+      '/images/uploads': 'http://localhost:5002',
       '/uploads': 'http://localhost:5002'
     }
   }
