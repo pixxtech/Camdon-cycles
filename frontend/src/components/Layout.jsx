@@ -177,12 +177,6 @@ export default function Layout({ children }) {
           </div>
 
           <div className="ec-header-right">
-            <div className="ec-cart-widget">
-              <span>{cartCount} Items @ £{cartTotal.toFixed(2)}</span>
-              <span>|</span>
-              <Link to="/cart">View My Bag</Link>
-            </div>
-
             <div className="ec-signin">
               {user ? (
                 <>
@@ -192,7 +186,7 @@ export default function Layout({ children }) {
                   {user.role === 'admin' && (
                     <>
                       <span>|</span>
-                      <Link to="/admin" style={{ color: '#ffd54f', fontWeight: 'bold' }}>Admin Panel</Link>
+                      <Link to="/admin" style={{ color: '#7f4022', fontWeight: 'bold' }}>Admin Panel</Link>
                     </>
                   )}
                   <span>|</span>
@@ -209,6 +203,12 @@ export default function Layout({ children }) {
                   <Link to="/page/help">Help</Link>
                 </>
               )}
+            </div>
+
+            <div className="ec-cart-widget">
+              <span><b>{cartCount}</b> Items @ £{cartTotal.toFixed(2)}</span>
+              <span>|</span>
+              <Link to="/cart">View My Bag</Link>
             </div>
           </div>
         </header>
@@ -231,14 +231,14 @@ export default function Layout({ children }) {
           <Link onClick={closeMobileMenu} to="/contact">CONTACT US</Link>
         </nav>
 
-        {/* Homepage hero row — banner beside the 256px store-hours card */}
+        {/* Homepage hero row — 5-part store-hours card on LEFT, banner slider on RIGHT (exact Camden PHP match) */}
         {isHome && (
           <div className="ec-hero-row">
-            <div className="ec-hero-slider-wrap">
-              <HeroSlider banners={banners} />
-            </div>
             <div className="ec-hero-hours">
               <StoreHoursCard style={{ marginBottom: 0 }} />
+            </div>
+            <div className="ec-hero-slider-wrap">
+              <HeroSlider banners={banners} />
             </div>
           </div>
         )}
@@ -272,7 +272,25 @@ export default function Layout({ children }) {
                   expandedIds={expandedCategoryIds}
                   onToggle={toggleCategory}
                 />
+                <li>
+                  <div className="ec-sidebar-category-row">
+                    <Link to="/search?q=gift+voucher"><strong>Gift Certificates</strong></Link>
+                  </div>
+                </li>
               </ul>
+            </div>
+
+            {/* Left Sidebar Promotional Banners (matching live camdencycles.co.uk) */}
+            <div className="ec-sidebar-banners" style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 10 }}>
+              <a href="https://wa.me/447825278699" target="_blank" rel="noreferrer">
+                <img src="/styleImages/sidebar_banner_1.jpg" alt="Book Service WhatsApp +44 7825 278699" style={{ width: '100%', display: 'block' }} />
+              </a>
+              <Link to="/page/repair-services">
+                <img src="/styleImages/sidebar_banner_2.jpg" alt="Standard, General & Full Bike Service" style={{ width: '100%', display: 'block' }} />
+              </Link>
+              <Link to="/category/44">
+                <img src="/styleImages/sidebar_banner_3.jpeg" alt="Black Friday 15% Off" style={{ width: '100%', display: 'block' }} />
+              </Link>
             </div>
 
             {/* Top Sellers */}
@@ -306,18 +324,9 @@ export default function Layout({ children }) {
           </main>
         </div>
 
-        {/* Exact Service Package Banner Image above Footer */}
-        <div className="ec-service-banner-image" style={{ marginTop: 10, cursor: 'pointer' }} onClick={() => setServiceModalOpen(true)}>
-          <img
-            src="/styleImages/service_banner.png"
-            alt="Free Brake Cables with Basic Service £45 | General Service £65 | Full Service £90"
-            style={{ width: '100%', display: 'block' }}
-          />
-        </div>
-
-        {/* Footer matching live site */}
-        <footer className="ec-footer" style={{ marginTop: 0 }}>
-          <div className="ec-footer-top" style={{ backgroundImage: 'url("/styleImages/footer_bg.png")', backgroundSize: 'cover' }}>
+        {/* Footer matching live camdencycles.co.uk */}
+        <footer className="ec-footer" style={{ marginTop: 10 }}>
+          <div className="ec-footer-top">
             <div className="ec-social-links">
               <a href="http://www.x.com/camden_cycles" target="_blank" rel="noreferrer">
                 <img src="/styleImages/X Icon png.png" alt="X" style={{ width: 34, height: 34, borderRadius: '50%' }} />
@@ -378,11 +387,13 @@ export default function Layout({ children }) {
               <Link to="/admin">Admin</Link>
             </div>
             <div className="ec-footer-meta">
-              <img src="/styleImages/cycscheme.jpg" alt="cyclescheme.co.uk" style={{ height: 42 }} />
-              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: 6 }}>
+              <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 6 }}>
                 <img src="/styleImages/paypal.png" alt="Visa Mastercard PayPal" style={{ height: 24 }} />
                 <span>Copyright © 2026 Camden Cycles.</span>
               </div>
+              <a href="http://www.cyclescheme.co.uk" target="_blank" rel="noreferrer">
+                <img src="/styleImages/cycscheme.jpg" alt="cyclescheme.co.uk" style={{ height: 42 }} />
+              </a>
             </div>
           </div>
         </footer>

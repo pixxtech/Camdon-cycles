@@ -21,34 +21,8 @@ export default function HomePage() {
 
   return (
     <Layout>
-      {/* Welcome Section matching exact live Camden Cycles site */}
-      <section className="ec-welcome">
-        <h1>Welcome To Camden Cycles</h1>
-        <div className="ec-welcome-body">
-          <div className="ec-welcome-text">
-            <p>
-              Camden Cycles A trusted Name in the world of bicycle repair and service. Camden Cycles provides fine
-              quality cycles to buyers and they are well-known for their services long-lasting in this field. We have
-              different types of bicycles in stock including Raleigh, Roux, Forme, Squish, Ridgeback, Viking, Falcon,
-              Tern, Cuda, Claudbutler, Specialized, Dawes, and many more. Our one of the best product is Roux HB 1.0
-              Hybrid Suitable for both Gents and Ladies. We also offers a long queue of accessories including lights,
-              car racks, helmets, multi-tool, masks, grips, pumps, bells/horns, baskets, pannier bags, locks, Gloves,
-              Kid seats, and mudguards.
-            </p>
-            <p>
-              <strong>Commitment to Hard Work:</strong> Camden Cycles has a strong commitment to hard work and provides
-              Top quality new and second-hand bicycles, cheap second-hand bikes in London, and its spare parts. Camden
-              Cycles has set up its green bicycle shops and service centre&apos;s in London. Camden cycles has committed
-              and professional sound technical staff, we can provide you high-quality service and repair to your bicycles.
-              We aim to save the resources and keep this world green by providing a high quality of reconditioned cycles
-              and the professional repair and services.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Our Bikes - Title at TOP, Image below (exact match) */}
-      <div className="ec-section-heading">
+      {/* Our Bikes - Title at TOP, Image below (exact Camden PHP order) */}
+      <div className="ec-section-heading" style={{ marginTop: 0 }}>
         <span>Our Bikes</span>
         <Link to="/category/45">&gt; View All Products</Link>
       </div>
@@ -103,7 +77,16 @@ export default function HomePage() {
                 />
               </Link>
               <div className="ec-prod-price">
-                {displayPrice > 0 ? `£${Number(displayPrice).toFixed(2)}` : ''}
+                {hasSale ? (
+                  <>
+                    <span style={{ textDecoration: 'line-through', color: '#da9234', marginRight: 6 }}>
+                      £{Number(prod.price).toFixed(2)}
+                    </span>
+                    <span>£{Number(prod.salePrice).toFixed(2)}</span>
+                  </>
+                ) : (
+                  displayPrice > 0 ? `£${Number(displayPrice).toFixed(2)}` : ''
+                )}
               </div>
               <Link to={`/product/${prod.legacyProductId || prod._id}`} className="ec-btn-details">
                 Details
@@ -112,6 +95,32 @@ export default function HomePage() {
           );
         })}
       </div>
+
+      {/* Welcome Section at bottom matching exact live camdencycles.co.uk */}
+      <section className="ec-welcome" style={{ marginTop: 18 }}>
+        <h1>Welcome To Camden Cycles</h1>
+        <div className="ec-welcome-body">
+          <div className="ec-welcome-text">
+            <p>
+              Camden Cycles A trusted Name in the world of bicycle repair and service. Camden Cycles provides fine
+              quality cycles to buyers and they are well-known for their services long-lasting in this field. We have
+              different types of bicycles in stock including Raleigh, Roux, Forme, Squish, Ridgeback, Viking, Falcon,
+              Tern, Cuda, Claudbutler, Specialized, Dawes, and many more. Our one of the best product is Roux HB 1.0
+              Hybrid Suitable for both Gents and Ladies. We also offers a long queue of accessories including lights,
+              car racks, helmets, multi-tool, masks, grips, pumps, bells/horns, baskets, pannier bags, locks, Gloves,
+              Kid seats, and mudguards.
+            </p>
+            <p>
+              <strong>Commitment to Hard Work:</strong> Camden Cycles has a strong commitment to hard work and provides
+              Top quality new and second-hand bicycles, cheap second-hand bikes in London, and its spare parts. Camden
+              Cycles has set up its green bicycle shops and service centre&apos;s in London. Camden cycles has committed
+              and professional sound technical staff, we can provide you high-quality service and repair to your bicycles.
+              We aim to save the resources and keep this world green by providing a high quality of reconditioned cycles
+              and the professional repair and services.
+            </p>
+          </div>
+        </div>
+      </section>
     </Layout>
   );
 }
