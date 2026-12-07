@@ -70,7 +70,8 @@ app.get('/images/uploads/*', (req, res, next) => {
 app.use('/images', express.static(path.resolve(process.cwd(), 'public/images')));
 app.use('/uploads', express.static(path.resolve(process.cwd(), 'public/uploads')));
 app.get('/images/uploads/*', (req, res, next) => {
-  const filename = path.basename(req.path).toLowerCase();
+  // req.params[0] is URL-decoded by Express; req.path still holds %20 etc.
+  const filename = path.basename(req.params[0] || '').toLowerCase();
   let found = imageIndex.get(filename);
   if (!found) found = imageIndex.get(`thumb_${filename}`);
   if (!found) found = imageIndex.get(`tiny_${filename}`);
