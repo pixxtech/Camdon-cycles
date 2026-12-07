@@ -13,6 +13,7 @@ import Category from './models/Category.js';
 import Product from './models/Product.js';
 import DocumentPage from './models/DocumentPage.js';
 import { getCloudinaryUrlForLegacyPath, isCloudinaryConfigured } from './services/cloudinaryStorage.js';
+import { categorySeoPath, docSeoPath, productSeoPath } from './utils/legacySeo.js';
 
 const app = express();
 
@@ -118,15 +119,15 @@ app.get('/sitemap.xml', async (req, res, next) => {
       `<url><loc>${baseUrl}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`
     ];
     for (const c of cats) {
-      const loc = c.legacyCatId ? `${baseUrl}/cat_${c.legacyCatId}.html` : `${baseUrl}/category/${c.slug}`;
+      const loc = `${baseUrl}${encodeURI(categorySeoPath(c))}`;
       urls.push(`<url><loc>${loc}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
     }
     for (const p of prods) {
-      const loc = p.legacyProductId ? `${baseUrl}/prod_${p.legacyProductId}.html` : `${baseUrl}/product/${p.slug}`;
+      const loc = `${baseUrl}${encodeURI(productSeoPath(p))}`;
       urls.push(`<url><loc>${loc}</loc><changefreq>weekly</changefreq><priority>0.7</priority></url>`);
     }
     for (const d of docs) {
-      const loc = d.legacyDocId ? `${baseUrl}/info_${d.legacyDocId}.html` : `${baseUrl}/page/${d.slug}`;
+      const loc = `${baseUrl}${encodeURI(docSeoPath(d))}`;
       urls.push(`<url><loc>${loc}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`);
     }
 

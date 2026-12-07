@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useStore } from '../context/StoreContext';
 import { api, assetUrl, stripHtml } from '../services/api';
 import ServiceBookingModal from './ServiceBookingModal';
+import { catHref, LEGACY_LINKS, prodHref } from '../utils/links';
 
 /** Auto-advancing hero banner slider — matches live edgwarecycles.co.uk */
 function HeroSlider({ banners }) {
@@ -70,7 +71,7 @@ function SidebarCategoryItems({ categories, expandedIds, onToggle }) {
   return categories.map((cat) => (
     <li key={cat._id}>
       <div className="ec-sidebar-category-row">
-        <Link to={`/category/${cat.legacyCatId || cat.slug}`}>
+        <Link to={catHref(cat)}>
           {cat.name}
         </Link>
         {cat.children?.length > 0 && (
@@ -170,9 +171,9 @@ export default function Layout({ children }) {
                   <span>|</span>
                   <Link to="/register">Register</Link>
                   <span>|</span>
-                  <Link to="/page/delivery-information">Delivery Information</Link>
+                  <Link to={LEGACY_LINKS.deliveryInformation}>Delivery Information</Link>
                   <span>|</span>
-                  <Link to="/page/help">Help</Link>
+                  <Link to={LEGACY_LINKS.help}>Help</Link>
                 </>
               )}
             </div>
@@ -194,13 +195,13 @@ export default function Layout({ children }) {
         </button>
         <nav className={`ec-menu ${mobileMenuOpen ? 'open' : ''}`}>
           <Link onClick={closeMobileMenu} to="/" className={location.pathname === '/' ? 'active' : ''}>HOME</Link>
-          <Link onClick={closeMobileMenu} to="/page/about-us">ABOUT US</Link>
-          <Link onClick={closeMobileMenu} to="/page/used-bicycles">USED BICYCLES</Link>
-          <Link onClick={closeMobileMenu} to="/page/repair-services">REPAIR / SERVICES</Link>
-          <Link onClick={closeMobileMenu} to="/page/cash-for-bikes">CASH FOR BIKES</Link>
-          <Link onClick={closeMobileMenu} to="/page/cycle-scheme">CYCLE SCHEME</Link>
+          <Link onClick={closeMobileMenu} to={LEGACY_LINKS.aboutUs}>ABOUT US</Link>
+          <Link onClick={closeMobileMenu} to={LEGACY_LINKS.usedBicycles}>USED BICYCLES</Link>
+          <Link onClick={closeMobileMenu} to={LEGACY_LINKS.repairServices}>REPAIR / SERVICES</Link>
+          <Link onClick={closeMobileMenu} to={LEGACY_LINKS.cashForBikes}>CASH FOR BIKES</Link>
+          <Link onClick={closeMobileMenu} to={LEGACY_LINKS.cycleScheme}>CYCLE SCHEME</Link>
           <a href="https://blog.camdencycles.co.uk/" target="_blank" rel="noreferrer">BLOG</a>
-          <Link onClick={closeMobileMenu} to="/contact">CONTACT US</Link>
+          <Link onClick={closeMobileMenu} to={LEGACY_LINKS.contactUs}>CONTACT US</Link>
         </nav>
 
         {/* Homepage hero row — 5-part store-hours card on LEFT, banner slider on RIGHT (exact Camden PHP match) */}
@@ -246,7 +247,7 @@ export default function Layout({ children }) {
                 />
                 <li>
                   <div className="ec-sidebar-category-row">
-                    <Link to="/search?q=gift+voucher"><strong>Gift Certificates</strong></Link>
+                    <Link to={LEGACY_LINKS.giftVoucher}><strong>Gift Certificates</strong></Link>
                   </div>
                 </li>
               </ul>
@@ -257,10 +258,10 @@ export default function Layout({ children }) {
               <a href="https://wa.me/447825278699" target="_blank" rel="noreferrer">
                 <img src="/styleImages/sidebar_banner_2.jpg" alt="Book Service WhatsApp +44 7825 278699" style={{ width: '100%', display: 'block' }} />
               </a>
-              <Link to="/page/repair-services">
+              <Link to={LEGACY_LINKS.repairServices}>
                 <img src="/styleImages/sidebar_banner_1.jpg" alt="Standard, General & Full Bike Service" style={{ width: '100%', display: 'block' }} />
               </Link>
-              <Link to="/category/44">
+              <Link to={LEGACY_LINKS.specialOffers}>
                 <img src="/styleImages/sidebar_banner_3.jpeg" alt="Black Friday 15% Off" style={{ width: '100%', display: 'block' }} />
               </Link>
             </div>
@@ -271,12 +272,12 @@ export default function Layout({ children }) {
               {topSellers.map((prod) => (
                 <div key={prod._id} className="ec-topseller-item">
                   <h4>
-                    <Link to={`/product/${prod.legacyProductId || prod._id}`}>
+                    <Link to={prodHref(prod)}>
                       {prod.name.length > 20 ? prod.name.slice(0, 18) : prod.name}
                     </Link>
                   </h4>
                   <div className="ec-topseller-row">
-                    <Link to={`/product/${prod.legacyProductId || prod._id}`}>
+                    <Link to={prodHref(prod)}>
                       <img
                         src={assetUrl(prod.image)}
                         alt={prod.name}
@@ -336,25 +337,25 @@ export default function Layout({ children }) {
 
           <div className="ec-footer-bottom">
             <div className="ec-footer-links">
-              <Link to="/search?q=gift+voucher">Gift Voucher</Link> |
-              <Link to="/contact">Contact Us</Link> |
-              <Link to="/page/cycle-hire">Cycle Hire</Link> |
-              <Link to="/page/terms-of-use">Terms Of Use</Link> |
-              <Link to="/page/privacy-and-security">Privacy &amp; Security</Link> |
-              <Link to="/page/about-us">About Us</Link> |
-              <Link to="/page/return-policy">Return Policy</Link> |
-              <Link to="/page/jobs">Jobs</Link> |
-              <Link to="/category/used-bikes">Used Bicycles</Link> |
-              <Link to="/page/cash-for-bikes">Cash For Bikes</Link> |
-              <Link to="/page/repair-services">Repair / Services</Link> |
-              <Link to="/page/cycle-scheme">Cycle Scheme</Link> |
-              <Link to="/page/delivery-information">Delivery Information</Link> |
-              <Link to="/page/help">Help</Link> |
-              <Link to="/page/news-and-articals">News &amp; Articals</Link> |
-              <Link to="/page/videos">Videos</Link> |
-              <Link to="/page/customer-review">Customer Review</Link> |
-              <Link to="/page/bike-sizing-guide">Bike Sizing Guide</Link> |
-              <Link to="/page/cycle-security-pledge">Cycle Security Pledge</Link> |
+              <Link to={LEGACY_LINKS.giftVoucher}>Gift Voucher</Link> |
+              <Link to={LEGACY_LINKS.contactUs}>Contact Us</Link> |
+              <Link to={LEGACY_LINKS.cycleHire}>Cycle Hire</Link> |
+              <Link to={LEGACY_LINKS.termsOfUse}>Terms Of Use</Link> |
+              <Link to={LEGACY_LINKS.privacySecurity}>Privacy &amp; Security</Link> |
+              <Link to={LEGACY_LINKS.aboutUs}>About Us</Link> |
+              <Link to={LEGACY_LINKS.returnPolicy}>Return Policy</Link> |
+              <Link to={LEGACY_LINKS.jobs}>Jobs</Link> |
+              <Link to={LEGACY_LINKS.usedBicycles}>Used Bicycles</Link> |
+              <Link to={LEGACY_LINKS.cashForBikes}>Cash For Bikes</Link> |
+              <Link to={LEGACY_LINKS.repairServices}>Repair / Services</Link> |
+              <Link to={LEGACY_LINKS.cycleScheme}>Cycle Scheme</Link> |
+              <Link to={LEGACY_LINKS.deliveryInformation}>Delivery Information</Link> |
+              <Link to={LEGACY_LINKS.help}>Help</Link> |
+              <Link to={LEGACY_LINKS.newsArticles}>News &amp; Articals</Link> |
+              <Link to={LEGACY_LINKS.videos}>Videos</Link> |
+              <Link to={LEGACY_LINKS.customerReviews}>Customer Review</Link> |
+              <Link to={LEGACY_LINKS.bikeSizingGuide}>Bike Sizing Guide</Link> |
+              <Link to={LEGACY_LINKS.cycleSecurityPledge}>Cycle Security Pledge</Link> |
               <a href={`${api.defaults.baseURL.replace(/\/api$/, '')}/sitemap.xml`}>Sitemap</a> |
               <Link to="/admin">Admin</Link>
             </div>
@@ -387,7 +388,7 @@ export default function Layout({ children }) {
           </a>
           <div
             className="ec-float-online"
-            onClick={() => navigate('/contact')}
+            onClick={() => navigate(LEGACY_LINKS.contactUs)}
             style={{
               position: 'fixed', right: 16, bottom: 0, background: '#f5c700', color: '#000',
               fontWeight: 'bold', padding: '8px 24px', borderRadius: '6px 6px 0 0',

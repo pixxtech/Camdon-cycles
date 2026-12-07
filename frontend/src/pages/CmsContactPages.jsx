@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { api, API_BASE, assetUrl } from '../services/api';
 import { setSeoMeta } from '../utils/seo';
+import { docHref, LEGACY_LINKS } from '../utils/links';
 
 export function DocumentPageView({ legacyDocId }) {
   const { slug } = useParams();
@@ -18,9 +19,8 @@ export function DocumentPageView({ legacyDocId }) {
         setDoc(d);
         if (d) {
           setSeoMeta({
-            title: `${d.metaTitle || d.title} | Camden Cycles`,
-            description: d.metaDesc || d.title,
-            canonicalPath: d.legacyDocId ? `/info_${d.legacyDocId}.html` : `/page/${d.slug}`
+            ...(res.data.seo || { title: d.metaTitle || d.title, description: d.metaDesc || d.title }),
+            canonicalPath: docHref(d)
           });
         }
       })
@@ -83,6 +83,16 @@ export function ContactPage() {
   const [sent, setSent] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
 
+  // The old contact form page (index.php?_a=contactus) used the "Contact Us" page's (docId 1) meta.
+  useEffect(() => {
+    setSeoMeta({ title: 'Contact Us | Camden Cycles', canonicalPath: LEGACY_LINKS.contactUs });
+    api.get('/store/docs/1')
+      .then((res) => {
+        if (res.data?.seo) setSeoMeta({ ...res.data.seo, canonicalPath: LEGACY_LINKS.contactUs });
+      })
+      .catch(() => {});
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMessage('');
@@ -119,7 +129,7 @@ export function ContactPage() {
       <div style={{ display: 'flex', gap: 20, marginTop: 14, flexWrap: 'wrap' }}>
         <div style={{ flex: 1, minWidth: 240, fontSize: 13, lineHeight: 1.6 }}>
           <h3 style={{ color: '#7f4022', marginBottom: 6 }}>Store Details</h3>
-          <p><strong>Address:</strong> 241 Eversholt Street, London NW1 1BA</p>
+          <p><strong>Address:</strong> 241 Eversholt Street, London NW1 1BE</p>
           <p><strong>Telephone:</strong> 020 7388 7899</p>
           <p><strong>WhatsApp:</strong> +44 7825 278699</p>
           <p><strong>Email:</strong> info@camdencycles.co.uk</p>

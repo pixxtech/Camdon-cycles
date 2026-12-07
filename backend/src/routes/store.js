@@ -7,10 +7,39 @@ import Review from '../models/Review.js';
 import ServiceBooking from '../models/ServiceBooking.js';
 import { ContactMessage, NewsletterSubscriber } from '../models/Inquiry.js';
 import { isPlaceholderProductName, LEGACY_CATEGORY_ALIASES, parsePagination } from '../utils/catalogRules.js';
+import {
+  categorySeoMeta,
+  categorySeoPath,
+  docSeoMeta,
+  docSeoPath,
+  homeSeoMeta,
+  productSeoMeta,
+  productSeoPath,
+  toLegacyCategories
+} from '../utils/legacySeo.js';
 
 const router = express.Router();
 const SPECIAL_OFFERS_CATEGORY_ID = 44;
 const HOMEPAGE_SPECIAL_OFFERS_LIMIT = 8;
+
+// Every category (hidden ones included), as the old site's URL/title builder saw them.
+let legacyCategoryCache = { at: 0, list: null };
+async function getLegacyCategories() {
+  if (!legacyCategoryCache.list || Date.now() - legacyCategoryCache.at > 60_000) {
+    const all = await Category.find({}).select('legacyCatId name parentLegacyId').lean();
+    legacyCategoryCache = { at: Date.now(), list: toLegacyCategories(all) };
+  }
+  return legacyCategoryCache.list;
+}
+
+// seoPath = the URL the old PHP site used, so links and canonicals keep Google's indexed URLs.
+const withCatPath = (c) => c && {
+  ...c,
+  seoPath: categorySeoPath(c),
+  ...(Array.isArray(c.children) ? { children: c.children.map(withCatPath) } : {})
+};
+const withProdPath = (p) => p && { ...p, seoPath: productSeoPath(p) };
+const withDocPath = (d) => d && { ...d, seoPath: docSeoPath(d) };
 
 // GET /api/store/home - Homepage data matching live edgwarecycles.co.uk
 router.get('/home', async (req, res, next) => {
@@ -69,13 +98,14 @@ router.get('/home', async (req, res, next) => {
 
     res.json({
       success: true,
+      seo: homeSeoMeta(),
       banners,
-      sidebarCategories,
-      ourBikes,
-      accessories,
-      specialOffers,
-      topSellers,
-      docs
+      sidebarCategories: sidebarCategories.map(withCatPath),
+      ourBikes: ourBikes.map(withCatPath),
+      accessories: accessories.map(withCatPath),
+      specialOffers: specialOffers.map(withProdPath),
+      topSellers: topSellers.map(withProdPath),
+      docs: docs.map(withDocPath)
     });
   } catch (err) {
     next(err);
@@ -174,10 +204,11 @@ router.get('/categories/:idOrSlug', async (req, res, next) => {
 
     res.json({
       success: true,
-      category,
-      breadcrumb,
-      subcategories,
-      products,
+      category: withCatPath(category),
+      seo: categorySeoMeta(category, await getLegacyCategories()),
+      breadcrumb: breadcrumb.map(withCatPath),
+      subcategories: subcategories.map(withCatPath),
+      products: products.map(withProdPath),
       pagination: {
         total,
         page,
@@ -243,7 +274,7 @@ router.get('/products', async (req, res, next) => {
 
     res.json({
       success: true,
-      products,
+      products: products.map(withProdPath),
       pagination: {
         total,
         page,
@@ -300,7 +331,14 @@ router.get('/products/:idOrSlug', async (req, res, next) => {
       cur = cur.parentLegacyId ? catByLegacyId.get(cur.parentLegacyId) : null;
     }
 
-    res.json({ success: true, product, breadcrumb, relatedProducts, reviews });
+    res.json({
+      success: true,
+      product: withProdPath(product),
+      seo: productSeoMeta(product, await getLegacyCategories()),
+      breadcrumb: breadcrumb.map(withCatPath),
+      relatedProducts: relatedProducts.map(withProdPath),
+      reviews
+    });
   } catch (err) {
     next(err);
   }
@@ -349,7 +387,7 @@ router.get('/docs/:slugOrId', async (req, res, next) => {
     if (!doc) {
       return res.status(404).json({ success: false, message: 'Page not found' });
     }
-    res.json({ success: true, doc });
+    res.json({ success: true, doc: withDocPath(doc), seo: docSeoMeta(doc) });
   } catch (err) {
     next(err);
   }

@@ -5,15 +5,25 @@ import { connectDB } from '../config/db.js';
 import Category from '../models/Category.js';
 import Product from '../models/Product.js';
 import DocumentPage from '../models/DocumentPage.js';
+import {
+  categorySeoMeta,
+  categorySeoPath,
+  docSeoMeta,
+  docSeoPath,
+  productSeoMeta,
+  productSeoPath,
+  toLegacyCategories
+} from '../utils/legacySeo.js';
 
 dotenv.config({ path: path.resolve(process.cwd(), '.env') });
 
 const SITE_URL = (process.env.PUBLIC_SITE_URL || 'https://camdencycles.co.uk').replace(/\/$/, '');
 const DIST_DIR = path.resolve(process.cwd(), '../frontend/dist');
 
+// Old meta text already contains entities such as "&amp;": do not double-escape them.
 function escapeHtml(str) {
   return String(str || '')
-    .replace(/&/g, '&amp;')
+    .replace(/&(?!#?[a-zA-Z0-9]+;)/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;');
@@ -59,29 +69,31 @@ async function run() {
 
   await connectDB();
 
-  const [cats, prods, docs] = await Promise.all([
-    Category.find({ hide: false }).lean(),
+  const [allCats, prods, docs] = await Promise.all([
+    Category.find({}).lean(),
     Product.find({ disabled: false }).lean(),
     DocumentPage.find({}).lean()
   ]);
 
+  const cats = allCats.filter((c) => !c.hide);
+  const legacyCats = toLegacyCategories(allCats);
+  const absolute = (seoPath) => `${SITE_URL}${encodeURI(seoPath)}`;
   let count = 0;
   const sitemapUrls = [
     `<url><loc>${SITE_URL}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`
   ];
 
-  // Categories -> cat_<legacyCatId>.html
+  // Categories -> cat_<legacyCatId>.html, served by .htaccess at the old URL (e.g. /accessories/helmets/cat_92.php)
   for (const c of cats) {
     if (!c.legacyCatId) continue;
     const relPath = `cat_${c.legacyCatId}.html`;
-    const canonicalUrl = `${SITE_URL}/${relPath}`;
-    const desc = stripTags(c.metaDesc || c.description || `${c.name} at Camden Cycles London.`).slice(0, 300);
+    const canonicalUrl = absolute(categorySeoPath(c));
+    const meta = categorySeoMeta(c, legacyCats);
+    const intro = stripTags(c.description || c.metaDesc).slice(0, 300);
     const html = renderPage(template, {
-      title: `${c.metaTitle || c.name} | Camden Cycles`,
-      description: desc,
-      keywords: c.metaKeywords || `${c.name}, Camden Cycles, bicycles London`,
+      ...meta,
       canonicalUrl,
-      bodyHtml: `<main><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(desc)}</p></main>`
+      bodyHtml: `<main><h1>${escapeHtml(c.name)}</h1><p>${escapeHtml(intro)}</p></main>`
     });
     fs.writeFileSync(path.join(DIST_DIR, relPath), html, 'utf8');
     sitemapUrls.push(`<url><loc>${canonicalUrl}</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>`);
@@ -92,7 +104,8 @@ async function run() {
   for (const p of prods) {
     if (!p.legacyProductId) continue;
     const relPath = `prod_${p.legacyProductId}.html`;
-    const canonicalUrl = `${SITE_URL}/${relPath}`;
+    const canonicalUrl = absolute(productSeoPath(p));
+    const meta = productSeoMeta(p, legacyCats);
     const finalPrice = p.salePrice > 0 && p.salePrice < p.price ? p.salePrice : p.price;
     const desc = stripTags(p.metaDesc || p.description || `${p.name} available at Camden Cycles.`).slice(0, 300);
     const ogImage = p.image
@@ -118,9 +131,7 @@ async function run() {
     };
 
     const html = renderPage(template, {
-      title: `${p.metaTitle || p.name} | Camden Cycles`,
-      description: desc,
-      keywords: p.metaKeywords || `${p.name}, Camden Cycles`,
+      ...meta,
       canonicalUrl,
       ogImage,
       jsonLd,
@@ -134,15 +145,14 @@ async function run() {
   // Document pages -> info_<legacyDocId>.html + page/<slug>/index.html
   for (const d of docs) {
     const desc = stripTags(d.metaDesc || d.content || d.title).slice(0, 300);
-    const title = `${d.metaTitle || d.title} | Camden Cycles`;
-    const keywords = d.metaKeywords || `${d.title}, Camden Cycles`;
+    const { title, description, keywords } = docSeoMeta(d);
+    const canonicalUrl = absolute(docSeoPath(d));
 
     if (d.legacyDocId) {
       const relPath = `info_${d.legacyDocId}.html`;
-      const canonicalUrl = `${SITE_URL}/${relPath}`;
       const html = renderPage(template, {
         title,
-        description: desc,
+        description,
         keywords,
         canonicalUrl,
         bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1><p>${escapeHtml(desc)}</p></main>`
@@ -156,12 +166,13 @@ async function run() {
       fs.mkdirSync(pageDir, { recursive: true });
       const html = renderPage(template, {
         title,
-        description: desc,
+        description,
         keywords,
-        canonicalUrl: `${SITE_URL}/page/${d.slug}`,
+        canonicalUrl,
         bodyHtml: `<main><h1>${escapeHtml(d.title)}</h1><p>${escapeHtml(desc)}</p></main>`
       });
       fs.writeFileSync(path.join(pageDir, 'index.html'), html, 'utf8');
+      if (!d.legacyDocId) sitemapUrls.push(`<url><loc>${canonicalUrl}</loc><changefreq>monthly</changefreq><priority>0.5</priority></url>`);
       count++;
     }
   }

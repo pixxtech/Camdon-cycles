@@ -24,7 +24,7 @@ function NotFoundPage() {
     setSeoMeta({
       title: 'Page Not Found | Camden Cycles',
       description: 'The page you requested could not be found.',
-      canonicalPath: window.location.pathname
+      robots: 'noindex'
     });
   }, []);
 
@@ -68,7 +68,7 @@ function LegacyRouteResolver() {
     if (action === 'reg') return <RegisterPage />;
     if (action === 'account') return <AccountPage />;
     if (action === 'forgotPass') return <ForgotPasswordPage />;
-    if (action === 'giftCert') return <SearchPage specialOnly />;
+    if (action === 'giftCert') return <SearchPage initialQuery="gift voucher" />;
   }
 
   const prodMatch = pathname.match(/\/(?:prod|tell)_(\d+)(?:\.[a-z]+)?$/i);

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api, assetUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import '../styles/admin.css';
+import { prodHref } from '../utils/links';
 
 const emptyProduct = {
   name: '',
@@ -1496,7 +1497,7 @@ export default function AdminPage() {
                   <tbody>
                     {(dashboard?.topProducts || []).map((p, idx) => (
                       <tr key={p._id} className={idx % 2 === 0 ? 'cc-td-odd' : 'cc-td-even'}>
-                        <td><Link to={`/product/${p.legacyProductId || p._id}`} target="_blank" style={{ color: '#050F72' }}>{p.name}</Link></td>
+                        <td><Link to={prodHref(p)} target="_blank" style={{ color: '#050F72' }}>{p.name}</Link></td>
                         <td>{p.productCode || '-'}</td>
                         <td>£{Number(p.salePrice > 0 ? p.salePrice : p.price || 0).toFixed(2)}</td>
                         <td><strong>{p.popularity || 0}</strong></td>

@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { api, assetUrl, stripHtml } from '../services/api';
 import { setSeoMeta } from '../utils/seo';
+import { catHref, prodHref } from '../utils/links';
 
 export default function CategoryPage({ legacyId }) {
   const { id } = useParams();
@@ -38,9 +39,8 @@ export default function CategoryPage({ legacyId }) {
         if (res.data?.category) {
           const c = res.data.category;
           setSeoMeta({
-            title: `${c.metaTitle || c.name} | Camden Cycles`,
-            description: c.metaDesc || c.name,
-            canonicalPath: c.legacyCatId ? `/cat_${c.legacyCatId}.html` : `/category/${c.slug}`
+            ...(res.data.seo || { title: c.metaTitle || c.name, description: c.metaDesc || c.name }),
+            canonicalPath: catHref(c)
           });
         }
       })
@@ -68,7 +68,7 @@ export default function CategoryPage({ legacyId }) {
             {data.breadcrumb?.map((b) => (
               <span key={b._id}>
                 {' > '}
-                <Link to={`/category/${b.legacyCatId || b.slug}`} style={{ color: '#005f62' }}>
+                <Link to={catHref(b)} style={{ color: '#005f62' }}>
                   {b.name}
                 </Link>
               </span>
@@ -92,7 +92,7 @@ export default function CategoryPage({ legacyId }) {
                 {data.subcategories.map((sub) => (
                   <Link
                     key={sub._id}
-                    to={`/category/${sub.legacyCatId || sub.slug}`}
+                    to={catHref(sub)}
                     className="ec-cat-card"
                   >
                     <img
@@ -153,7 +153,7 @@ export default function CategoryPage({ legacyId }) {
                     background: '#fff'
                   }}
                 >
-                  <Link to={`/product/${prod.legacyProductId || prod._id}`}>
+                  <Link to={prodHref(prod)}>
                     <img
                       className="ec-product-list-image"
                       src={assetUrl(prod.image)}
@@ -164,7 +164,7 @@ export default function CategoryPage({ legacyId }) {
                   </Link>
                   <div className="ec-product-list-details" style={{ flex: 1, minWidth: 0 }}>
                     <Link
-                      to={`/product/${prod.legacyProductId || prod._id}`}
+                      to={prodHref(prod)}
                       style={{ fontSize: 15, fontWeight: 'bold', color: '#005f62' }}
                     >
                       {prod.name}
@@ -181,7 +181,7 @@ export default function CategoryPage({ legacyId }) {
                     </div>
                   </div>
                   <Link
-                    to={`/product/${prod.legacyProductId || prod._id}`}
+                    to={prodHref(prod)}
                     className="ec-btn-details ec-product-list-button"
                   >
                     Details

@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import Layout from '../components/Layout';
 import { api, assetUrl, stripHtml } from '../services/api';
 import { setSeoMeta } from '../utils/seo';
+import { prodHref } from '../utils/links';
 
 export default function SearchPage({ specialOnly = false, initialQuery = '' }) {
   const [params] = useSearchParams();
@@ -80,7 +81,7 @@ export default function SearchPage({ specialOnly = false, initialQuery = '' }) {
                   border: '1px solid #bce8e9', borderRadius: 6, padding: 10, background: '#fff'
                 }}
               >
-                <Link to={`/product/${prod.legacyProductId || prod._id}`}>
+                <Link to={prodHref(prod)}>
                   <img
                     src={assetUrl(prod.image)}
                     alt={prod.name}
@@ -91,7 +92,7 @@ export default function SearchPage({ specialOnly = false, initialQuery = '' }) {
                 </Link>
                 <div className="ec-product-list-details" style={{ flex: 1 }}>
                   <Link
-                    to={`/product/${prod.legacyProductId || prod._id}`}
+                    to={prodHref(prod)}
                     style={{ fontSize: 15, fontWeight: 'bold', color: '#005f62' }}
                   >
                     {prod.name}
@@ -103,7 +104,7 @@ export default function SearchPage({ specialOnly = false, initialQuery = '' }) {
                     {displayPrice > 0 ? `£${Number(displayPrice).toFixed(2)}` : 'Call for Price'}
                   </div>
                 </div>
-                <Link to={`/product/${prod.legacyProductId || prod._id}`} className="ec-btn-details ec-product-list-button">
+                <Link to={prodHref(prod)} className="ec-btn-details ec-product-list-button">
                   Details
                 </Link>
               </div>

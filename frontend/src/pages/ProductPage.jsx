@@ -4,6 +4,7 @@ import Layout from '../components/Layout';
 import { api, assetUrl } from '../services/api';
 import { useStore } from '../context/StoreContext';
 import { setSeoMeta } from '../utils/seo';
+import { catHref, prodHref } from '../utils/links';
 
 export default function ProductPage({ legacyId }) {
   const { id } = useParams();
@@ -36,9 +37,8 @@ export default function ProductPage({ legacyId }) {
           setReviews(res.data.reviews || []);
           setActiveImg(p.image || p.galleryImages?.[0] || '');
           setSeoMeta({
-            title: `${p.metaTitle || p.name} | Camden Cycles`,
-            description: p.metaDesc || p.name,
-            canonicalPath: p.legacyProductId ? `/prod_${p.legacyProductId}.html` : `/product/${p.slug || p._id}`
+            ...(res.data.seo || { title: p.metaTitle || p.name, description: p.metaDesc || p.name }),
+            canonicalPath: prodHref(p)
           });
         }
       })
@@ -93,7 +93,7 @@ export default function ProductPage({ legacyId }) {
         {breadcrumb.map((b) => (
           <span key={b._id}>
             {' > '}
-            <Link to={`/category/${b.legacyCatId || b.slug}`} style={{ color: '#005f62' }}>
+            <Link to={catHref(b)} style={{ color: '#005f62' }}>
               {b.name}
             </Link>
           </span>
@@ -253,7 +253,7 @@ export default function ProductPage({ legacyId }) {
               const rpPrice = rpSale ? rp.salePrice : rp.price;
               return (
                 <div key={rp._id} className="ec-prod-card">
-                  <Link to={`/product/${rp.legacyProductId || rp._id}`}>
+                  <Link to={prodHref(rp)}>
                     <div className="ec-prod-title">{rp.name}</div>
                     <img
                       src={assetUrl(rp.image)}
@@ -264,7 +264,7 @@ export default function ProductPage({ legacyId }) {
                   <div className="ec-prod-price">
                     {rpPrice > 0 ? `£${Number(rpPrice).toFixed(2)}` : ''}
                   </div>
-                  <Link to={`/product/${rp.legacyProductId || rp._id}`} className="ec-btn-details">
+                  <Link to={prodHref(rp)} className="ec-btn-details">
                     Details
                   </Link>
                 </div>

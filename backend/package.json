@@ -8,6 +8,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "import:sql": "node src/scripts/importFromSql.js",
+    "seo:legacy-map": "node src/scripts/buildLegacySeoMap.js",
     "seo:prerender": "node src/scripts/prerenderStatic.js",
     "images:migrate-cloudinary": "node src/scripts/migrateImagesToCloudinary.js",
     "admin:create": "node src/scripts/createInitialAdmin.js",
