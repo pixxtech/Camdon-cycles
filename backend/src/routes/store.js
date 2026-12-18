@@ -22,6 +22,9 @@ const router = express.Router();
 const SPECIAL_OFFERS_CATEGORY_ID = 44;
 const HOMEPAGE_SPECIAL_OFFERS_LIMIT = 8;
 
+let homeResponseCache = { at: 0, data: null };
+const HOME_CACHE_TTL_MS = 60_000;
+
 // Every category (hidden ones included), as the old site's URL/title builder saw them.
 let legacyCategoryCache = { at: 0, list: null };
 async function getLegacyCategories() {
@@ -44,6 +47,11 @@ const withDocPath = (d) => d && { ...d, seoPath: docSeoPath(d) };
 // GET /api/store/home - Homepage data matching live edgwarecycles.co.uk
 router.get('/home', async (req, res, next) => {
   try {
+    if (homeResponseCache.data && Date.now() - homeResponseCache.at < HOME_CACHE_TTL_MS) {
+      res.set('Cache-Control', 'public, max-age=60');
+      return res.json(homeResponseCache.data);
+    }
+
     const [
       banners,
       rootCategories,
@@ -96,7 +104,7 @@ router.get('/home', async (req, res, next) => {
       accessories = allCategories.filter((c) => c.parentLegacyId > 0).slice(0, 8);
     }
 
-    res.json({
+    const payload = {
       success: true,
       seo: homeSeoMeta(),
       banners,
@@ -106,7 +114,10 @@ router.get('/home', async (req, res, next) => {
       specialOffers: specialOffers.map(withProdPath),
       topSellers: topSellers.map(withProdPath),
       docs: docs.map(withDocPath)
-    });
+    };
+    homeResponseCache = { at: Date.now(), data: payload };
+    res.set('Cache-Control', 'public, max-age=60');
+    res.json(payload);
   } catch (err) {
     next(err);
   }
