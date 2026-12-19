@@ -104,6 +104,18 @@ buy a bike online
 road bikes for sale used
 cheap bikes mens
 bike brands uk" />
+    <link rel="preconnect" href="%VITE_API_URL%" />
+    <!-- Homepage: start downloading the first banner at once, while the main script is still downloading. -->
+    <script>
+      (function () {
+        var home = location.pathname === '/' || (/^\/index\.php$/i.test(location.pathname) && !/[?&]_a=/i.test(location.search));
+        if (!home) return;
+        var l = document.createElement('link');
+        l.rel = 'preload'; l.as = 'image'; l.href = '%VITE_API_URL%/api/store/picture/banner';
+        l.setAttribute('fetchpriority', 'high');
+        document.head.appendChild(l);
+      })();
+    </script>
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Camden Cycles" />
     <meta property="og:title" content="Camden cycle shop London | Used, New bicycle | Second hand bicycles, Electric bikes - Camden cycle shop London | Used, New bicycle | Second hand .." />

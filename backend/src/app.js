@@ -13,6 +13,7 @@ import Category from './models/Category.js';
 import Product from './models/Product.js';
 import DocumentPage from './models/DocumentPage.js';
 import { getCloudinaryUrlForLegacyPath, isCloudinaryConfigured } from './services/cloudinaryStorage.js';
+import { IMAGE_CACHE_CONTROL, imageFiles, sendImage } from './utils/imageOptimizer.js';
 import { categorySeoPath, docSeoPath, productSeoPath } from './utils/legacySeo.js';
 
 const app = express();
@@ -68,15 +69,18 @@ app.get('/images/uploads/*', (req, res, next) => {
 });
 
 // Serve local images when durable object storage is not configured.
-app.use('/images', express.static(path.resolve(process.cwd(), 'public/images')));
-app.use('/uploads', express.static(path.resolve(process.cwd(), 'public/uploads')));
+const imageStaticOptions = { setHeaders: (res) => res.set('Cache-Control', IMAGE_CACHE_CONTROL) };
+app.use('/images', imageFiles(path.resolve(process.cwd(), 'public/images')));
+app.use('/uploads', imageFiles(path.resolve(process.cwd(), 'public/uploads')));
+app.use('/images', express.static(path.resolve(process.cwd(), 'public/images'), imageStaticOptions));
+app.use('/uploads', express.static(path.resolve(process.cwd(), 'public/uploads'), imageStaticOptions));
 app.get('/images/uploads/*', (req, res, next) => {
   // req.params[0] is URL-decoded by Express; req.path still holds %20 etc.
   const filename = path.basename(req.params[0] || '').toLowerCase();
   let found = imageIndex.get(filename);
   if (!found) found = imageIndex.get(`thumb_${filename}`);
   if (!found) found = imageIndex.get(`tiny_${filename}`);
-  if (found) return res.sendFile(found);
+  if (found) return sendImage(req, res, found).catch(next);
   return res.sendStatus(404);
 });
 

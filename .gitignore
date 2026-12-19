@@ -20,3 +20,5 @@
 deploy-zips/
 backend/public/images/uploads/
 backend/public/uploads/
+
+backend/tmp/
