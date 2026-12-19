@@ -23,6 +23,13 @@ const SPECIAL_OFFERS_CATEGORY_ID = 44;
 const HOMEPAGE_SPECIAL_OFFERS_LIMIT = 8;
 
 let homeResponseCache = { at: 0, data: null };
+
+// Pictures under /uploads are sent straight by the web server (they sit in the app's public folder),
+// so they never reach the WebP step. Banners are big PNGs: point them at /images/_u/..., which the
+// app itself serves from the same folder (see app.js), so browsers get the small WebP copy.
+function viaApp(p) {
+  return typeof p === 'string' && p.startsWith('/uploads/') ? `/images/_u/${p.slice('/uploads/'.length)}` : p;
+}
 const HOME_CACHE_TTL_MS = 60_000;
 
 // Every category (hidden ones included), as the old site's URL/title builder saw them.
@@ -54,7 +61,7 @@ router.get('/picture/banner', async (req, res, next) => {
     const p = banner?.image;
     if (!p) return res.sendStatus(404);
     if (/^https?:\/\//i.test(p)) return res.redirect(302, p);
-    if (p.startsWith('/images') || p.startsWith('/uploads')) return res.redirect(302, p);
+    if (p.startsWith('/images') || p.startsWith('/uploads')) return res.redirect(302, viaApp(p));
     return res.redirect(302, `/images/uploads/${p.replace(/^\/+/, '')}`);
   } catch (err) {
     next(err);
@@ -124,7 +131,7 @@ router.get('/home', async (req, res, next) => {
     const payload = {
       success: true,
       seo: homeSeoMeta(),
-      banners,
+      banners: banners.map((b) => ({ ...b, image: viaApp(b.image) })),
       sidebarCategories: sidebarCategories.map(withCatPath),
       ourBikes: ourBikes.map(withCatPath),
       accessories: accessories.map(withCatPath),

@@ -70,6 +70,8 @@ app.get('/images/uploads/*', (req, res, next) => {
 
 // Serve local images when durable object storage is not configured.
 const imageStaticOptions = { setHeaders: (res) => res.set('Cache-Control', IMAGE_CACHE_CONTROL) };
+// Same files as /uploads, but through the app so large banners can be sent as WebP (see routes/store.js).
+app.use('/images/_u', imageFiles(path.resolve(process.cwd(), 'public/uploads')));
 app.use('/images', imageFiles(path.resolve(process.cwd(), 'public/images')));
 app.use('/uploads', imageFiles(path.resolve(process.cwd(), 'public/uploads')));
 app.use('/images', express.static(path.resolve(process.cwd(), 'public/images'), imageStaticOptions));
