@@ -17,6 +17,9 @@ import { IMAGE_CACHE_CONTROL, imageFiles, sendImage } from './utils/imageOptimiz
 import { categorySeoPath, docSeoPath, productSeoPath } from './utils/legacySeo.js';
 
 const app = express();
+// cPanel/LiteSpeed sits in front of the app: trust its X-Forwarded-For so
+// req.ip is the visitor's address (rate limits are per visitor, not shared).
+app.set('trust proxy', 1);
 
 // Build a fast in-memory filename lookup for legacy CubeCart subfolders (catImages, flashBanner, etc.)
 const uploadsRoot = path.resolve(process.cwd(), 'public/images/uploads');
