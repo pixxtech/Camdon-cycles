@@ -1,6 +1,14 @@
 Options -Indexes
 DirectoryIndex index.html
 
+# Staging only: keep new.camdencycles.co.uk out of search engines. The live domain is not affected.
+<IfModule mod_setenvif.c>
+  SetEnvIfNoCase Host "^new\.camdencycles\.co\.uk$" CC_STAGING=1
+</IfModule>
+<IfModule mod_headers.c>
+  Header always set X-Robots-Tag "noindex, nofollow" env=CC_STAGING
+</IfModule>
+
 <IfModule mod_rewrite.c>
   RewriteEngine On
 
